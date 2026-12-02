@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-import laptop_detector
+from apps.laptop import laptop_detector
 from medusa.gaze import GazeConfig, estimate_gaze, iris_trust
 from medusa.peeper_tracker import Detection, PeeperTracker, TrackerConfig
 from medusa.tflite_detector import FaceBox

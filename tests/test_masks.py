@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-import laptop_detector
+from apps.laptop import laptop_detector
 from medusa.upper_pose import canonical_vertices
 from tools.eval_distance import yaw_error
 from tools.mask_clips import CLOTH_BGR, mask_polygon, paint_mask

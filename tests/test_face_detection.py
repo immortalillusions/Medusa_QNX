@@ -12,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa import trigger as trigger_module
 from medusa.tflite_detector import (
     MODEL_SPECS, FaceBox, TFLiteFaceDetector, model_spec_for_input, order_output_heads, ssd_anchors,
@@ -22,7 +22,6 @@ from medusa.trigger import (
     decide_aim,
 )
 
-REPO = Path(__file__).resolve().parent.parent
 LAPTOP = ("172.20.10.4", 50000)
 
 
@@ -74,7 +73,7 @@ class AnchorTests(unittest.TestCase):
 
     def test_checked_in_models_exist(self) -> None:
         for path in qnx_ai_service.FACE_MODELS.values():
-            self.assertTrue((REPO / path).is_file(), path)
+            self.assertTrue(path.is_file(), path)
 
 
 class BackModelDecodeTests(unittest.TestCase):
@@ -230,19 +229,19 @@ class FrameRateTests(unittest.TestCase):
 class FaceFlagTests(unittest.TestCase):
     def test_defaults(self) -> None:
         args = qnx_ai_service.parse_args(["--trigger-udp-port", "8767"])
-        self.assertEqual((args.face_model, args.face_detector), ("back", Path("qnx/face_detector.tflite")))
+        self.assertEqual((args.face_model, args.face_detector), ("back", qnx_ai_service.MODEL_DIR / "face_detector.tflite"))
         self.assertEqual((args.face_score, args.tflite_threads), (0.55, 4))
         self.assertEqual((args.face_confirm_frames, args.face_dropout_frames), (2, 2))
         args = qnx_ai_service.parse_args(["--event-host", "127.0.0.1"])
         self.assertEqual((args.face_model, args.face_detector),
-                         ("short", Path("qnx/blaze_face_short_range.tflite")))
+                         ("short", qnx_ai_service.MODEL_DIR / "blaze_face_short_range.tflite"))
 
     def test_overrides(self) -> None:
         args = qnx_ai_service.parse_args([
             "--trigger-udp-port", "8767", "--face-model", "short", "--face-score", "0.7", "--tflite-threads", "2",
         ])
         self.assertEqual((args.face_model, args.face_detector, args.face_score, args.tflite_threads),
-                         ("short", Path("qnx/blaze_face_short_range.tflite"), 0.7, 2))
+                         ("short", qnx_ai_service.MODEL_DIR / "blaze_face_short_range.tflite", 0.7, 2))
         args = qnx_ai_service.parse_args(["--trigger-udp-port", "8767", "--face-detector", "/m.tflite"])
         self.assertEqual(args.face_detector, Path("/m.tflite"))
 
@@ -266,7 +265,8 @@ class FaceFlagTests(unittest.TestCase):
         ):
             self.assertEqual(qnx_ai_service.main(), 0)
         detector_class.assert_called_once_with(
-            str(Path("qnx/face_detector.tflite")), str(Path("qnx/face_landmark_detector.tflite")),
+            str(qnx_ai_service.MODEL_DIR / "face_detector.tflite"),
+            str(qnx_ai_service.MODEL_DIR / "face_landmark_detector.tflite"),
             score_threshold=0.6, num_threads=3,
         )
 

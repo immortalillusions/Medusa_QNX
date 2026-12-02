@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import numpy as np
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa import camera_select
 from medusa.camera_select import (
     AUTO_UNITS, BLANK, REAL, TEST_PATTERN, AutoCamera, NoCameraError, classify_frame, find_camera,
@@ -242,7 +242,7 @@ class ServiceCameraTests(unittest.TestCase):
             parse(["--qnx-camera-unit", "five"])
 
     def test_start_script_uses_auto(self):
-        with open("pi/start_medusa.sh") as script:
+        with open("apps/pi/start_medusa.sh") as script:
             self.assertIn("--qnx-camera-unit auto ", script.read())
 
     def test_integer_unit_opens_that_unit_only(self):

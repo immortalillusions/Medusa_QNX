@@ -8,10 +8,11 @@ import tempfile
 import time
 from pathlib import Path
 
+from medusa.paths import MODEL_DIR
 from medusa.tflite_detector import TFLiteFaceDetector, draw_face_boxes
 
 
-MODEL = Path(__file__).resolve().parent / "qnx" / "blaze_face_short_range.tflite"
+MODEL = MODEL_DIR / "blaze_face_short_range.tflite"
 
 
 def take_photo(unit: int):

@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa.fusion import (
     FACE_VAR, HEAD_VAR, MAP_VAR, BandedHandoffLearner, BearingFusion, distance_band, map_variance,
 )

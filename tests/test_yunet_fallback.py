@@ -1,11 +1,10 @@
 """The Pi's TFLite-first detector with a rate-limited YuNet fallback, and its flag."""
 
 import unittest
-from pathlib import Path
 
 import numpy as np
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa.tflite_detector import FaceBox
 from medusa.yunet_detector import FallbackFaceDetector, YuNetFaceDetector
 
@@ -68,7 +67,7 @@ class FlagTests(unittest.TestCase):
         args = qnx_ai_service.parse_args(base)
         self.assertEqual(args.face_model, "back")
         args = qnx_ai_service.parse_args(base + ["--face-model", "back+yunet"])
-        self.assertEqual(args.face_detector, Path("qnx/face_detector.tflite"))  # TFLite primary
+        self.assertEqual(args.face_detector, qnx_ai_service.MODEL_DIR / "face_detector.tflite")  # TFLite primary
         self.assertTrue(qnx_ai_service.YUNET_MODEL.is_file())
 
 

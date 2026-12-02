@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import numpy as np
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa import body_detector
 from medusa.body_detector import (
     BODY_HEAD, UPPER_HEAD, HeadBox, HeadEstimator, HeadFallback, aim_source, dedupe, draw_head_boxes,

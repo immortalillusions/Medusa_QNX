@@ -1,5 +1,7 @@
 # QNX deployment
 
+The bench deployment helper installs the Pi programs and startup scripts at the root of the existing installation so its boot hook still works. From a source checkout, run the Pi programs with `python3 -m apps.pi.<module>` from the repository root.
+
 ## Take a face detection snapshot
 
 Use a Raspberry Pi 5 running a QNX image with USB camera support, such as the
@@ -13,8 +15,9 @@ local repo directory and replace `PI_IP` with the Pi's address. QNX documents
 the `hmac-sha2-256` setting for Windows transfers. [QNX file transfer instructions](https://qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti/next-steps.html#adding-binaries)
 
 ```powershell
-ssh -o "MACs=hmac-sha2-256" qnxuser@PI_IP "mkdir -p Medusa_QNX"
-scp -o "MACs=hmac-sha2-256" -r capture_face.py qnx_ai_service.py medusa_control.py medusa qnx "qnxuser@PI_IP:Medusa_QNX/"
+ssh -o "MACs=hmac-sha2-256" qnxuser@PI_IP "mkdir -p Medusa_QNX/apps"
+scp -o "MACs=hmac-sha2-256" -r medusa models qnx "qnxuser@PI_IP:Medusa_QNX/"
+scp -o "MACs=hmac-sha2-256" -r apps/pi "qnxuser@PI_IP:Medusa_QNX/apps/"
 ```
 
 On the Pi, install the Python runtime packages and development headers from
@@ -36,7 +39,7 @@ CC=clang cmake -S qnx -B build/qnx
 cmake --build build/qnx
 cp build/qnx/libmedusa_camera.so qnx/
 python3 -c 'import cv2, numpy; from tflite_runtime.interpreter import Interpreter'
-python3 capture_face.py --camera-unit 5 --output captures/face.jpg
+python3 -m apps.pi.capture_face --camera-unit 5 --output captures/face.jpg
 ```
 
 The script prints the face count and saves the annotated JPEG on the Pi.
@@ -56,11 +59,11 @@ configuration if the webcam is set to MJPEG. [QNX USB camera diagnostics](https:
 The Pi uses the **TensorFlow Lite runtime** from QNX OSS, with checked-in
 models and no cloud service:
 
-- `qnx/face_detector.tflite`: BlazeFace "back" (256x256), which finds smaller,
+- `models/face_detector.tflite`: BlazeFace "back" (256x256), which finds smaller,
   farther faces. It is the default in laptop-trigger mode.
-- `qnx/blaze_face_short_range.tflite`: BlazeFace short-range (128x128), used by
-  `capture_face.py` and the older Pi-only mode.
-- `qnx/face_landmark_detector.tflite`: 468-point face landmarks.
+- `models/blaze_face_short_range.tflite`: BlazeFace short-range (128x128), used by
+  `apps/pi/capture_face.py` and the older Pi-only mode.
+- `models/face_landmark_detector.tflite`: 468-point face landmarks.
 
 These are MediaPipe-derived model files run through `tflite_runtime`, not the
 full MediaPipe runtime. QNX OSS publishes an AArch64 TFLite runtime package;
@@ -76,7 +79,7 @@ match it to the installed QNX release.
 3. Start the laptop detector on the Mac. The Pi accepts its heartbeats on
    UDP 8767 from the address given in `--trigger-from`.
 
-`pi/start_medusa.sh` passes `--qnx-camera-unit auto`. Units 1 and 2 are QNX's
+`apps/pi/start_medusa.sh` passes `--qnx-camera-unit auto`. Units 1 and 2 are QNX's
 built-in test-pattern cameras (colour bars) and open fine, so auto tries units
 5, then 1-10, and keeps the first whose frames look like a real scene: it
 rejects units that do not open, frames whose columns are constant top to
@@ -97,9 +100,9 @@ On the Pi:
   `timing` block (see below).
 - `POST :8082/stress?seconds=N` (0 stops): CPU hog workers at the AI's priority,
   for the real-time demo. Returns 202. The control process only sends a UDP
-  datagram to `medusa_sysmon.py` (127.0.0.1:8770), which spawns the workers with
+  datagram to `apps/pi/medusa_sysmon.py` (127.0.0.1:8770), which spawns the workers with
   `on -p 10` and writes `/tmp/medusa_stress.json`; control.json's `stress` block
-  reads that file. Returns 503 if `medusa_sysmon.py` is not running.
+  reads that file. Returns 503 if `apps/pi/medusa_sysmon.py` is not running.
 - `POST :8082/arm` and `POST :8082/disarm`: the dashboard's arm / switch-off
   button. Returns 202; the loop sends one `A` line on its next tick and the
   firmware decides (kill gate, heartbeat and the fault latch still apply).
@@ -108,9 +111,9 @@ On the Pi:
 
 | Process | Priority | Job |
 | --- | --- | --- |
-| `medusa_control.py` | 21 | 50 Hz loop, sole UART writer, HTTP :8082. Never forks or execs. |
-| `medusa_sysmon.py` | 10 | Pi usage samples (`/tmp/medusa_system.json`) and the stress workers (`/tmp/medusa_stress.json`). |
-| `qnx_ai_service.py` | 10 | Camera, face models, targets to the control process over UDP :8768. |
+| `apps/pi/medusa_control.py` | 21 | 50 Hz loop, sole UART writer, HTTP :8082. Never forks or execs. |
+| `apps/pi/medusa_sysmon.py` | 10 | Pi usage samples (`/tmp/medusa_system.json`) and the stress workers (`/tmp/medusa_stress.json`). |
+| `apps/pi/qnx_ai_service.py` | 10 | Camera, face models, targets to the control process over UDP :8768. |
 
 ### Fault latch
 
@@ -120,7 +123,7 @@ gate is open. Only a D2 press clears it, and loop() sets it again at once if the
 fault still holds. While it is set, `A,1` is ignored: the dashboard disables Arm
 with "press the turret's button (safety reset after a fault)". A dashboard or
 button switch-off is not a fault and leaves it clear. A restart of
-`medusa_control.py` stops the heartbeat, so it needs a button press afterwards.
+`apps/pi/medusa_control.py` stops the heartbeat, so it needs a button press afterwards.
 
 ### Reading the `timing` block
 
@@ -132,7 +135,7 @@ started: sleep overshoot plus waiting for the GIL), `late_ticks` (ticks more tha
 meaning the HTTP thread held the GIL the loop needed). Jitter comes from late
 starts, not from tick work, unless work approaches 20 ms. If `late_ticks_http` is
 a small part of `late_ticks`, the cause is outside this process: try
-`slay` on `medusa_sysmon.py` for a minute (its `pidin` queries touch every
+`slay` on `apps/pi/medusa_sysmon.py` for a minute (its `pidin` queries touch every
 process) and compare.
 
 `--http-priority N` puts only the HTTP thread at priority N (pthread_setschedprio
@@ -146,7 +149,7 @@ get the GIL sooner, and a preempted HTTP thread holding the GIL would delay it.
   few ms.
 - With the kill plug out, the turret will not arm. With it in, the D2 button
   arms it and the red LED lights.
-- Stopping `medusa_control.py` makes the turret glide home and go limp, and
+- Stopping `apps/pi/medusa_control.py` makes the turret glide home and go limp, and
   the dashboard's Arm then says to press the turret's button until D2 is pressed.
 - Unplugging the turret camera sends the turret home.
 - A stress run drops the AI frame rate, but the control loop period stays at

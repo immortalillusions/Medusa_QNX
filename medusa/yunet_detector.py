@@ -1,4 +1,4 @@
-"""OpenCV YuNet face detector (qnx/face_detection_yunet_2023mar.onnx), pure OpenCV + NumPy.
+"""OpenCV YuNet face detector (models/face_detection_yunet_2023mar.onnx), pure OpenCV + NumPy.
 
 YuNet is trained on WIDER FACE and finds faces down to ~10 px, so one pass over the frame
 at half resolution finds a 23 px face (10 m from a 1080p laptop camera). Works with

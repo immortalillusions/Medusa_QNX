@@ -14,7 +14,7 @@ laptop's peeper exactly as it matches faces (map gate / single / order / lock). 
 runs the estimator only while the laptop is active and the face path has no face target,
 every few frames, reusing the last result for a short TTL in between.
 
-Pi-safe: cv2 and numpy only. The cascades are qnx/cascades/*.xml (the Pi's cv2 has no
+Pi-safe: cv2 and numpy only. The cascades are models/cascades/*.xml (the Pi's cv2 has no
 cv2.data); a missing cascade file only disables that detector.
 """
 
@@ -25,9 +25,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+from .paths import MODEL_DIR
 from .tflite_detector import FaceBox
 
-CASCADE_DIR = Path(__file__).resolve().parent.parent / "qnx" / "cascades"
+CASCADE_DIR = MODEL_DIR / "cascades"
 PROFILE_CASCADE = "haarcascade_profileface.xml"
 UPPER_CASCADE = "haarcascade_upperbody.xml"
 # Head-from-box geometry, as shares of the detector's box (x0, y0 of the head's top-left, w, h).

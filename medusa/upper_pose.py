@@ -6,7 +6,7 @@ cv2.solvePnP fits them to the same points of MediaPipe's canonical face model.
 
 UPPER_FACE is the canonical model's vertices for those indices, in cm, x right / y up /
 z toward the viewer (the matrix's convention), read from the canonical mesh in
-qnx/face_landmarker.task (geometry_pipeline_metadata_landmarks.binarypb; see
+models/face_landmarker.task (geometry_pipeline_metadata_landmarks.binarypb; see
 canonical_vertices, which the tests use to check these numbers).
 
 Angles match medusa.gaze.head_pose_from_matrix (yaw > 0 toward image right, pitch > 0 up),

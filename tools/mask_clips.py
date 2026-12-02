@@ -83,7 +83,7 @@ def mask_clip(src: Path, out: Path, shrink_to: bool = False) -> dict:
     import mediapipe as mp
     import numpy as np
 
-    from laptop_detector import MODELS
+    from apps.laptop.laptop_detector import MODELS
 
     vision = mp.tasks.vision
     out.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,7 @@
 """Medusa 3D printed parts.
 
-Run:  .venv/bin/python cad/medusa_parts.py
-Writes one STL per part into cad/stl/.
+Run:  .venv/bin/python hardware/cad/medusa_parts.py
+Writes one STL per part into hardware/cad/stl/.
 
 All sizes are in millimetres. If a part does not fit, change the numbers in SETTINGS and run it again.
 """

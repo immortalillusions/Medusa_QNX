@@ -11,8 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import medusa_control
-import medusa_sysmon
+from apps.pi import medusa_control
+from apps.pi import medusa_sysmon
 from medusa import sysmon
 from medusa.control import ControlHTTPServer, ControlLoop, SystemStatusFile
 from medusa.sysmon import (
@@ -79,6 +79,7 @@ class ParserTests(unittest.TestCase):
     def test_pids_come_from_the_command_lines(self) -> None:
         self.assertEqual(find_pid(PIDIN_ARG, "medusa_control.py"), 6410283)  # not the `on` launcher
         self.assertEqual(find_pid(PIDIN_ARG, "qnx_ai_service.py"), 6410282)
+        self.assertEqual(find_pid("42 python3 -u -m apps.pi.medusa_control", "medusa_control.py"), 42)
         self.assertIsNone(find_pid(PIDIN_ARG, "laptop_detector.py"))
         self.assertIsNone(find_pid("sh -c pidin arg medusa_control.py", "medusa_control.py"))
         self.assertEqual(split_output(output(TIMES_A))[1], "\n" + PIDIN_ARG)

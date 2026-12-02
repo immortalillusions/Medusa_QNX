@@ -14,8 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
 
-import medusa_control
-import qnx_ai_service
+from apps.pi import medusa_control
+from apps.pi import qnx_ai_service
 from medusa import trigger as trigger_module
 from medusa.control import (
     ControlClient, ControlHTTPServer, ControlLoop, StatusReader, TickStats, TickTiming, set_thread_priority, format_a_line, format_n_line,
@@ -28,7 +28,7 @@ from medusa.servo import ServoMapper
 from medusa.tflite_detector import FaceBox
 from medusa.trigger import LaptopTrigger, PanTracker
 
-INO = Path(__file__).resolve().parent.parent / "arduino" / "medusa_controller" / "medusa_controller.ino"
+INO = Path(__file__).resolve().parent.parent / "hardware" / "arduino" / "medusa_controller" / "medusa_controller.ino"
 LAPTOP = ("172.20.10.4", 50000)
 NO_FRAME, RAISE = object(), object()  # ControlModeServiceTests script markers
 
@@ -419,7 +419,7 @@ class StressTests(unittest.TestCase):
                        "ThreadingHTTPServer"):
             with self.subTest(banned=banned):
                 self.assertNotIn(banned, source)
-        main = (Path(__file__).resolve().parent.parent / "medusa_control.py").read_text()
+        main = (Path(__file__).resolve().parent.parent / "apps" / "pi" / "medusa_control.py").read_text()
         self.assertNotIn("StressRunner", main)
         self.assertNotIn("subprocess", main)
 

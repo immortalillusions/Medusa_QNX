@@ -8,10 +8,11 @@ import sys
 import time
 from pathlib import Path
 
-# Direct execution adds qnx/ to the import path. The shared code lives one level up.
+# Allow direct execution of the Windows webcam demo.
 if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from medusa.paths import MODEL_DIR
 from medusa.decision import SnooperSelector, screen_facing_from_landmarks
 from medusa.models import FaceObservation
 from medusa.windows_desktop import TASKBAR_SLOTS, DesktopSwitchTrigger, SnooperSignal
@@ -99,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--test-switch", action="store_true",
                       help="send one shortcut from a simulated confirmation without opening a camera")
     parser.add_argument("--model", type=Path,
-                        default=Path(__file__).with_name("blaze_face_short_range.tflite"))
+                        default=MODEL_DIR / "blaze_face_short_range.tflite")
     parser.add_argument("--switch-desktop", action="store_true",
                         help="enable taskbar switching on a confirmed snooper")
     parser.add_argument("--taskbar-slot", type=int, choices=TASKBAR_SLOTS, default=1,

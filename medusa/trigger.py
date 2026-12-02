@@ -391,7 +391,7 @@ def draw_aim_boxes(frame, boxes: Sequence[FaceBox], target: FaceBox | None) -> N
 # The firmware's motion profile, mirrored here so the Pi knows where the turret
 # really points (it eases toward each command instead of jumping). These MUST
 # match MAX_SPEED, MAX_ACCEL and MOTION_STEP_MS in
-# arduino/medusa_controller/medusa_controller.ino; tests/test_trigger.py reads
+# hardware/arduino/medusa_controller/medusa_controller.ino; tests/test_trigger.py reads
 # the .ino and fails if they drift apart.
 FIRMWARE_MAX_SPEED = 180.0   # degrees per second
 FIRMWARE_MAX_ACCEL = 900.0   # degrees per second squared

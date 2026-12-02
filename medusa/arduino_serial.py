@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import termios
 
 from .control import format_n_line
 from .servo import ServoMapper
@@ -15,6 +14,11 @@ def open_serial(device: str, baud: int = 115200, *, read: bool = False) -> int:
     Shared by ArduinoController (direct mode, write-only) and the control
     process (medusa/control.py), which also reads the firmware's S, status lines.
     """
+    try:
+        import termios
+    except ImportError as error:
+        raise OSError("Serial control requires a POSIX terminal device") from error
+
     fd = os.open(device, (os.O_RDWR if read else os.O_WRONLY) | os.O_NOCTTY | os.O_NONBLOCK)
     try:
         attrs = termios.tcgetattr(fd)

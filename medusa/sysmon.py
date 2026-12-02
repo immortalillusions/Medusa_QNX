@@ -47,7 +47,9 @@ _MB = {"K": 1 / 1024, "": 1 / (1024 * 1024), "M": 1, "G": 1024}
 
 
 def on_qnx() -> bool:
-    return sys.platform.startswith(("qnx", "nto")) or os.uname().sysname.upper().startswith("QNX")
+    return sys.platform.startswith(("qnx", "nto")) or (
+        hasattr(os, "uname") and os.uname().sysname.upper().startswith("QNX")
+    )
 
 
 def split_output(text: str) -> tuple[str, str, str]:
@@ -97,6 +99,8 @@ def find_pid(pidin_arg: str, script: str) -> int | None:
         if len(fields) < 3 or not fields[0].isdigit() or "python" not in os.path.basename(fields[1]):
             continue
         if any(arg == script or arg.endswith("/" + script) for arg in fields[2:]):
+            return int(fields[0])
+        if ("-m", "apps.pi." + script.removesuffix(".py")) in zip(fields[2:], fields[3:]):
             return int(fields[0])
     return None
 

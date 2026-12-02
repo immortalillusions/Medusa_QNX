@@ -384,7 +384,7 @@ class LandmarkPipeline:
     off: the full-frame FaceLandmarker (VIDEO mode) alone, the old path.
     far: that, plus zoomed crops for faces it missed (the distant ones).
     all: no full-frame landmarker; every detected face is zoomed (one pose convention for all).
-    Everything is local: the models are the checked-in qnx/ files.
+    Everything is local: the models are the checked-in models/ files.
     """
 
     def __init__(self, landmarker_model: str, detector_model: str | None = None, *,

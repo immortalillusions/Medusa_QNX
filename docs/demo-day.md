@@ -32,10 +32,10 @@ packages already installed).
 3. Wire the UNO Q UART to the Pi (D0→8, D1→10, GND→6), plug **UNO Q #1 into the Mac**, power **UNO Q #2**,
    put the **kill plug in**.
 4. If the UNO Q needs the latest firmware (fault latch), from `~/medusa-demo`:
-   `arduino-cli compile --upload -p $(arduino-cli board list | awk '/UNO Q/{print $1; exit}') --fqbn arduino:zephyr:unoq arduino/medusa_controller`
-5. Start the laptop side: `open -a Terminal ~/medusa-demo/run_laptop_detector.command`
+   `arduino-cli compile --upload -p $(arduino-cli board list | awk '/UNO Q/{print $1; exit}') --fqbn arduino:zephyr:unoq hardware/arduino/medusa_controller`
+5. Start the laptop side: `open -a Terminal ~/medusa-demo/apps/laptop/run_laptop_detector.command`
    (it must be launched through Terminal: that's where macOS grants the camera).
-6. Start the dashboard: `cd ~/medusa-demo/dashboard && npx next dev -p 3000`, open http://localhost:3000.
+6. Start the dashboard: `cd ~/medusa-demo/apps/dashboard && npx next dev -p 3000`, open http://localhost:3000.
 7. Wait until the dashboard shows Control at 50 Hz and the Arduino chip live, step out of the turret's
    view, then press the turret's **D2 button** once (the firmware boots latched: a human press is the
    safety reset; arming with nobody in view avoids an overshoot while the servos soft-start).

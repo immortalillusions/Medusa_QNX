@@ -6,8 +6,8 @@ from contextlib import redirect_stderr
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import laptop_detector
-from laptop_detector import LaptopDetector, PiLink, landmarker_faces
+from apps.laptop import laptop_detector
+from apps.laptop.laptop_detector import LaptopDetector, PiLink, landmarker_faces
 from tests.gaze_fixtures import landmarks, pose, result
 
 # Frames at 30 fps (the fake clock starts at 1/30 s) until a face looking from the first
@@ -528,7 +528,7 @@ class MainTests(unittest.TestCase):
         self.assertIs(options["running_mode"], vision.RunningMode.VIDEO)
         vision.FaceDetector.create_from_options.assert_not_called()
         model = self.tasks.BaseOptions.call_args.kwargs["model_asset_path"]
-        self.assertTrue(model.endswith("qnx/face_landmarker.task"))
+        self.assertEqual(model, str(laptop_detector.MODELS["landmarker"]))
         landmarker = vision.FaceLandmarker.create_from_options.return_value.__enter__.return_value
         stamps = [call.args[1] for call in landmarker.detect_for_video.call_args_list]
         self.assertEqual(len(stamps), 2)

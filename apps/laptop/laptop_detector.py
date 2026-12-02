@@ -33,23 +33,24 @@ from medusa.actions import PrivacyAction
 from medusa.decision import screen_facing_from_landmarks
 from medusa.gaze import NOSE_TIP, GazeConfig, GazeEstimate, estimate_gaze
 from medusa.models import FaceObservation, SnooperDecision
+from medusa.paths import MODEL_DIR
 from medusa.peeper_tracker import Detection, PeeperTracker, Track, TrackerConfig
 from medusa.preview import PreviewServer, RuntimeSettings
 from medusa.zoom import (
     DEFAULT_ENHANCE, DEFAULT_FINDER, FINDERS, PRESETS, ZOOM_MODES, LandmarkPipeline, parse_enhance,
 )
-from qnx.face_webcam import detect_faces  # lazy cv2/mediapipe imports inside
+from apps.laptop.face_webcam import detect_faces  # lazy cv2/mediapipe imports inside
 
 
 _LOG = logging.getLogger("laptop_detector")
 SOURCE = "mac-camera"
 MODELS = {
-    "landmarker": Path(__file__).resolve().parent / "qnx" / "face_landmarker.task",
-    "blazeface": Path(__file__).resolve().parent / "qnx" / "blaze_face_short_range.tflite",
+    "landmarker": MODEL_DIR / "face_landmarker.task",
+    "blazeface": MODEL_DIR / "blaze_face_short_range.tflite",
 }
 ZOOM_FINDERS = {  # the "find small faces" stage of --zoom-faces
-    "yunet": Path(__file__).resolve().parent / "qnx" / "face_detection_yunet_2023mar.onnx",
-    "blazeface": Path(__file__).resolve().parent / "qnx" / "face_detector.tflite",  # back, 256
+    "yunet": MODEL_DIR / "face_detection_yunet_2023mar.onnx",
+    "blazeface": MODEL_DIR / "face_detector.tflite",  # back, 256
 }
 MAX_FACES = 4
 DEBUG_GAZE_INTERVAL_S = 1.0

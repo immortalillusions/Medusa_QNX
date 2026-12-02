@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import Mock
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa.handoff import HandoffMap
 from medusa.tflite_detector import FaceBox
 from medusa.trigger import (

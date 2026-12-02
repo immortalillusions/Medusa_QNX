@@ -21,6 +21,7 @@ from pathlib import Path
 import cv2
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from medusa.paths import MODEL_DIR
 from medusa.body_detector import HeadEstimator  # noqa: E402
 from medusa.tflite_detector import TFLiteFaceDetector  # noqa: E402
 
@@ -54,7 +55,7 @@ def main() -> int:
     parser.add_argument("clips", nargs="+")
     parser.add_argument("--every", type=int, default=10)
     args = parser.parse_args()
-    faces = TFLiteFaceDetector("qnx/face_detector.tflite")
+    faces = TFLiteFaceDetector(str(MODEL_DIR / "face_detector.tflite"))
     est = HeadEstimator()
     times: list[float] = []
     positives = hidden = hits = still_face = 0

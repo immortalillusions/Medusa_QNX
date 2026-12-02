@@ -1,7 +1,7 @@
 # Windows desktop switching
 
 This is an older Windows variant, kept working but outside the current demo.
-The current build runs on a MacBook with `laptop_detector.py`; see the
+The current build runs on a MacBook with `apps/laptop/laptop_detector.py`; see the
 [README](../README.md).
 
 The Windows webcam demo and the Pi event listener can activate the most
@@ -28,7 +28,7 @@ The 15-second countdown gives you time to bring your game forward. Use
 **Borderless Windowed** in the game for the first test.
 
 ```powershell
-python .\qnx\face_webcam.py --test-switch --taskbar-slot 1 --countdown 15
+python -m apps.laptop.face_webcam --test-switch --taskbar-slot 1 --countdown 15
 ```
 
 The test feeds one simulated confirmation through the same switch trigger the
@@ -45,12 +45,12 @@ from the repo root. [Python for Windows](https://www.python.org/downloads/window
 
 ```powershell
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install mediapipe opencv-contrib-python
-.\.venv\Scripts\python.exe .\qnx\face_webcam.py --camera 0 --switch-desktop --taskbar-slot 1
+.\.venv\Scripts\python.exe -m pip install mediapipe "opencv-contrib-python<5"
+.\.venv\Scripts\python.exe -m apps.laptop.face_webcam --camera 0 --switch-desktop --taskbar-slot 1
 ```
 
 With the dependencies already installed for `python`, the webcam-only command
-is `python qnx/face_webcam.py --camera 0`. Append `--switch-desktop` to enable
+is `python -m apps.laptop.face_webcam --camera 0`. Append `--switch-desktop` to enable
 switching. Try `--camera 1` if Windows assigns the webcam a different index.
 
 The webcam passes BlazeFace landmark observations to the same
@@ -65,12 +65,12 @@ encounter even when Windows rejects the shortcut.
 ## Enable switching with the Pi camera
 
 Open your workbook and keep the USB camera plugged into the Pi. Copy the
-updated `qnx_ai_service.py` and `medusa/` files to the Pi, then run the listener
+updated `apps/pi/qnx_ai_service.py` and `medusa/` files to the Pi, then run the listener
 from the repo root in Windows PowerShell. Substitute your Pi's IP address
 for `172.20.10.2` if it changed.
 
 ```powershell
-python .\laptop_event_listener.py --switch-desktop --pi-ip 172.20.10.2 --taskbar-slot 1
+python -m apps.laptop.laptop_event_listener --switch-desktop --pi-ip 172.20.10.2 --taskbar-slot 1
 ```
 
 Leave the listener open. Restart the service in your Pi SSH terminal and
@@ -79,7 +79,7 @@ command `ipconfig` shows the laptop's address on the network shared with the Pi.
 
 ```sh
 cd ~/Medusa_QNX
-python3 qnx_ai_service.py --qnx-camera-unit 5 --event-host 172.20.10.3
+python3 -m apps.pi.qnx_ai_service --qnx-camera-unit 5 --event-host 172.20.10.3
 ```
 
 The Pi sends confirmations to the listener on UDP port 8766. The dashboard's

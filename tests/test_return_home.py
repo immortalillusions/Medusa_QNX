@@ -8,8 +8,8 @@ from contextlib import redirect_stderr
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-import medusa_control
-import qnx_ai_service
+from apps.pi import medusa_control
+from apps.pi import qnx_ai_service
 from medusa.control import ControlClient, ControlLoop, parse_command_line
 from medusa.servo import ServoMapper
 from test_control import INO, FakeClock, FakeSerial, FakeSock, lines, target

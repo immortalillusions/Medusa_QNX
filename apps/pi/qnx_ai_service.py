@@ -8,6 +8,7 @@ import socket
 import sys
 from pathlib import Path
 
+from medusa.paths import MODEL_DIR
 from medusa.arduino_serial import ArduinoController
 from medusa.body_detector import HeadEstimator, HeadFallback, head_status, is_head
 from medusa.control import DEFAULT_ACTUAL_PORT, ControlClient
@@ -43,13 +44,13 @@ def send(sock, target, active, target_x, reason, *, scene_clear: bool = False):
 _DEPRECATED_PAN_FLAGS = ("--pan-gain", "--pan-deadband", "--pan-max-step")
 # BlazeFace variants: short-range (128x128, faces within ~2 m) and back (256x256, longer range).
 FACE_MODELS = {
-    "short": Path("qnx/blaze_face_short_range.tflite"),
-    "back": Path("qnx/face_detector.tflite"),
+    "short": MODEL_DIR / "blaze_face_short_range.tflite",
+    "back": MODEL_DIR / "face_detector.tflite",
     # back first every frame; OpenCV YuNet only when back finds no face, every 3rd frame at
     # most (masked faces BlazeFace misses). TFLite stays the primary model.
-    "back+yunet": Path("qnx/face_detector.tflite"),
+    "back+yunet": MODEL_DIR / "face_detector.tflite",
 }
-YUNET_MODEL = Path("qnx/face_detection_yunet_2023mar.onnx")
+YUNET_MODEL = MODEL_DIR / "face_detection_yunet_2023mar.onnx"
 
 
 def _camera_unit(value: str):
@@ -98,7 +99,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="minimum BlazeFace score (sigmoid) for a face box")
     parser.add_argument("--tflite-threads", type=int, default=DEFAULT_NUM_THREADS,
                         help="TFLite interpreter threads for the face and landmark models")
-    parser.add_argument("--face-landmarker", type=Path, default=Path("qnx/face_landmark_detector.tflite"))
+    parser.add_argument("--face-landmarker", type=Path, default=MODEL_DIR / "face_landmark_detector.tflite")
     parser.add_argument("--event-host", help="laptop IP for medusa-event UDP; required unless --trigger-udp-port")
     parser.add_argument("--event-port", type=int, default=8766)
     parser.add_argument("--preview-port", type=int, default=8080, help="0 disables LAN preview")
@@ -141,7 +142,7 @@ def build_parser() -> argparse.ArgumentParser:
                          help="frames the last aimed face, and the peeper lock, are kept through a detection dropout")
     trigger.add_argument("--head-fallback", action="store_true",
                          help="with no face target, look for the peeper's head (profile face, upper body, "
-                              "HOG person; qnx/cascades) every --head-every frames and aim at it")
+                              "HOG person; models/cascades) every --head-every frames and aim at it")
     trigger.add_argument("--head-every", type=int, default=3,
                          help="frames between head-fallback runs (the last result is reused in between)")
     turret = parser.add_argument_group(

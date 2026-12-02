@@ -31,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from laptop_detector import (  # noqa: E402
+from apps.laptop.laptop_detector import (  # noqa: E402
     MODELS, ZOOM_FINDERS, detection, landmarker_faces, small_face_defaults,
 )
 from medusa.gaze import LEFT_EYE, RIGHT_EYE, GazeConfig  # noqa: E402

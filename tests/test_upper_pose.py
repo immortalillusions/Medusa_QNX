@@ -5,7 +5,7 @@ import unittest
 from dataclasses import replace
 from types import SimpleNamespace
 
-import laptop_detector
+from apps.laptop import laptop_detector
 from medusa.gaze import GazeConfig, estimate_gaze
 from medusa.upper_pose import FOCAL_PER_WIDTH, UPPER_FACE, canonical_vertices, upper_face_pose
 from tests.gaze_fixtures import pose

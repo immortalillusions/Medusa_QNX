@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, call, patch
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa import trigger as trigger_module
 from medusa.arduino_serial import ArduinoController
 from medusa.preview import PreviewState
@@ -196,7 +196,9 @@ class DrawAimBoxesTests(unittest.TestCase):
                 self.assertEqual(_pixel(frame, width // 2, height // 2), (0, 0, 0))  # open centre
                 tag = frame[int(150 * s) - int(30 * s):int(150 * s) - 2, int(100 * s):int(160 * s)]
                 colours = {tuple(int(v) for v in px) for row in tag for px in row}
-                self.assertTrue({INK, TEXT, AMBER} <= colours)  # ink box, off-white text, amber bar
+                self.assertTrue({INK, AMBER} <= colours)  # solid background and accent bar
+                # A one-pixel anti-aliased glyph can blend even at its brightest point.
+                self.assertTrue(any(_near(pixel, TEXT, tolerance=8) for pixel in colours))
                 self.assertNotIn((0, 0, 255), colours)
 
     def test_label_stays_inside_the_frame_at_the_top_edge(self) -> None:
@@ -315,7 +317,7 @@ class TriggerModeServiceTests(TriggerTestCase):
 
 
 
-INO = Path(__file__).resolve().parent.parent / "arduino" / "medusa_controller" / "medusa_controller.ino"
+INO = Path(__file__).resolve().parent.parent / "hardware" / "arduino" / "medusa_controller" / "medusa_controller.ino"
 FPS = 15.0
 
 

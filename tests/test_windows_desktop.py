@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 from medusa.decision import SnooperSelector
 from medusa.windows_desktop import DesktopSwitchTrigger, SnooperSignal, send_taskbar_shortcut
-from qnx import face_webcam
+from apps.laptop import face_webcam
 
 
 class DesktopSwitchTests(unittest.TestCase):

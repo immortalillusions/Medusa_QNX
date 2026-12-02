@@ -28,7 +28,7 @@
 ## Externally Provided
 
 - 1 i-Zoom Rota8 puck light (Dollarama), base removed, 2 × CR2032 cells
-- 3D printed parts: base, yoke, light clamp, fit coupon (see [printing.md](printing.md))
+- 3D printed parts: base, yoke, light clamp, fit coupon (see the [printable STL files](../hardware/cad/stl/))
 - 10 small zip ties plus 3 spares (2.5–3.6 mm wide; at least one 150 mm long, for the coins), plus 1 zip tie 300 mm long (or 2 × 150 mm joined) for the light
 - About 11 toonies for the counterweight
 - Hot glue, low-temperature gun if possible (the makerspace)

@@ -9,7 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa.control import ControlLoop, parse_actual_packet, parse_status_line
 from medusa.handoff import HandoffLearner, HandoffMap, main as handoff_main, monotonic_fit, setup_fingerprint
 from medusa.trigger import LaptopTrigger, PanTracker

@@ -4,8 +4,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock, call, patch
 
-import laptop_event_listener
-import qnx_ai_service
+from apps.laptop import laptop_event_listener
+from apps.pi import qnx_ai_service
 from medusa.decision import SCENE_CLEAR_FRAMES
 from medusa.windows_desktop import SnooperSignal
 

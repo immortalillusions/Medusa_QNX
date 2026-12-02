@@ -45,18 +45,18 @@ no turret or light. It needs no change to the clinic's software and uses a lapto
                                             eased servos, arm button, A2 kill gate,
                                             300 ms watchdog
 
- dashboard/ (Next.js, :3000) reads laptop :8081, Pi AI :8080, Pi control :8082
+ apps/dashboard/ (Next.js, :3000) reads laptop :8081, Pi AI :8080, Pi control :8082
 ```
 
 | Piece | File | Job |
 | --- | --- | --- |
-| Laptop detector | `laptop_detector.py`, `medusa/gaze.py`, `medusa/peeper_tracker.py`, `medusa/zoom.py` | Finds small, distant and masked faces with OpenCV YuNet, then reads zoomed crops with MediaPipe (faces found out to ~10 m on downscaled clips). Tracks faces across frames, smooths gaze per face, and decides when a peeper is looking. With several peepers it picks the most recent steady look and ignores glances and feints. Sends a UDP heartbeat to the Pi every frame. Switches the Mac to a Google Docs tab, but only while the turret is armed. |
-| Pi AI service | `qnx_ai_service.py`, `medusa/trigger.py`, `medusa/handoff.py`, `medusa/tflite_detector.py` | Finds faces in the turret camera with TensorFlow Lite (BlazeFace) and matches the laptop's peeper against them, so the turret aims at the peeper and not the user. Tracks with proportional pan. If the turret loses the face, it keeps aiming from the laptop's view through a pan map it learns as it tracks: it glides there without a jump, leads a moving peeper, searches around the map's guess when the map is wrong, and holds 1 s before heading home. Opt-in extras: `--face-model back+yunet` (OpenCV YuNet as a fallback behind TFLite for masked and small faces), `--head-fallback` (head from profile, upper-body and HOG person detectors), `--fusion` (one Kalman bearing from both cameras, map per distance band). |
-| Pi control process | `medusa_control.py`, `medusa/control.py` | The only owner of the serial port. Runs a fixed 50 Hz loop on absolute deadlines. It forwards fresh AI targets (under 0.3 s old) and otherwise sends a park line, so the Arduino heartbeat never depends on the AI. |
-| UNO Q firmware | `arduino/medusa_controller/medusa_controller.ino` | Eases the servos (speed and acceleration limits) and enforces angle limits. Arming, disarming, the watchdog and the kill gate all live here. |
-| Dashboard | `dashboard/` | Both camera views, the decision, and a safety panel: link lights, loop rate and jitter, arm and gate state, and a CPU stress button. |
+| Laptop detector | `apps/laptop/laptop_detector.py`, `medusa/gaze.py`, `medusa/peeper_tracker.py`, `medusa/zoom.py` | Finds small, distant and masked faces with OpenCV YuNet, then reads zoomed crops with MediaPipe (faces found out to ~10 m on downscaled clips). Tracks faces across frames, smooths gaze per face, and decides when a peeper is looking. With several peepers it picks the most recent steady look and ignores glances and feints. Sends a UDP heartbeat to the Pi every frame. Switches the Mac to a Google Docs tab, but only while the turret is armed. |
+| Pi AI service | `apps/pi/qnx_ai_service.py`, `medusa/trigger.py`, `medusa/handoff.py`, `medusa/tflite_detector.py` | Finds faces in the turret camera with TensorFlow Lite (BlazeFace) and matches the laptop's peeper against them, so the turret aims at the peeper and not the user. Tracks with proportional pan. If the turret loses the face, it keeps aiming from the laptop's view through a pan map it learns as it tracks: it glides there without a jump, leads a moving peeper, searches around the map's guess when the map is wrong, and holds 1 s before heading home. Opt-in extras: `--face-model back+yunet` (OpenCV YuNet as a fallback behind TFLite for masked and small faces), `--head-fallback` (head from profile, upper-body and HOG person detectors), `--fusion` (one Kalman bearing from both cameras, map per distance band). |
+| Pi control process | `apps/pi/medusa_control.py`, `medusa/control.py` | The only owner of the serial port. Runs a fixed 50 Hz loop on absolute deadlines. It forwards fresh AI targets (under 0.3 s old) and otherwise sends a park line, so the Arduino heartbeat never depends on the AI. |
+| UNO Q firmware | `hardware/arduino/medusa_controller/medusa_controller.ino` | Eases the servos (speed and acceleration limits) and enforces angle limits. Arming, disarming, the watchdog and the kill gate all live here. |
+| Dashboard | `apps/dashboard/` | Both camera views, the decision, and a safety panel: link lights, loop rate and jitter, arm and gate state, and a CPU stress button. |
 
-Video never leaves the local network. All models are checked in under `qnx/`
+Video never leaves the local network. All models are checked in under `models/`
 and run on the device.
 
 ## Real time on QNX
@@ -78,7 +78,7 @@ saturates the CPU with four busy loops at priority 10, the AI drops from about
 The loop runs on absolute deadlines, so a late tick does not push the next one
 later. Its one HTTP thread inherits priority 21, and the GIL switch interval is set to
 1 ms. The control process never forks or execs: the stress workers are spawned by
-`medusa_sysmon.py` at priority 10 (POST /stress only sends it a localhost UDP
+`apps/pi/medusa_sysmon.py` at priority 10 (POST /stress only sends it a localhost UDP
 datagram), because spawning them from the priority-21 process stalled the loop for
 140–165 ms at every stress start. `/control.json` reports the live period, jitter
 and missed deadlines, plus a `timing` block (per-tick work, serial and UDP time,
@@ -127,14 +127,14 @@ For the demo itself, follow `docs/demo-day.md`: what to bring, setup order, chec
 
 ### 1. Flash the UNO Q
 
-Upload `arduino/medusa_controller/medusa_controller.ino` with the
+Upload `hardware/arduino/medusa_controller/medusa_controller.ino` with the
 `arduino:zephyr` core (FQBN `arduino:zephyr:unoq`) and the Servo library.
 
 ```sh
 arduino-cli core install arduino:zephyr
 arduino-cli lib install Servo
-arduino-cli compile --fqbn arduino:zephyr:unoq arduino/medusa_controller
-arduino-cli upload -p <port> --fqbn arduino:zephyr:unoq arduino/medusa_controller
+arduino-cli compile --fqbn arduino:zephyr:unoq hardware/arduino/medusa_controller
+arduino-cli upload -p <port> --fqbn arduino:zephyr:unoq hardware/arduino/medusa_controller
 ```
 
 It always boots disarmed and latched: the first arm after boot (or after any
@@ -147,40 +147,40 @@ covers the TFLite runtime, OpenCV and the camera bridge. Then start the header
 UART (`/dev/ser1`) and run both processes, control first:
 
 ```sh
-on -p 21 python3 -u medusa_control.py --port /dev/ser1 \
+on -p 21 python3 -u -m apps.pi.medusa_control --port /dev/ser1 \
     --servo-min 15 --servo-max 165 --servo-home 90 --tilt-min 0 --tilt-max 0 --tilt-home 0 &
-python3 -u qnx_ai_service.py --qnx-camera-unit auto --control-port 8768 \
+python3 -u -m apps.pi.qnx_ai_service --qnx-camera-unit auto --control-port 8768 \
     --trigger-udp-port 8767 --trigger-from <mac-ip> --camera-on-turret --servo-reversed \
     --servo-min 15 --servo-max 165 --servo-home 90 --tilt-min 0 --tilt-max 0 --tilt-home 0
 ```
 
 The pan and tilt ranges must match `PAN_*` and `TILT_*` in the firmware, or the
-firmware rejects the commands. On the demo Pi, `pi/start_medusa.sh` runs these (plus the low-priority
-`medusa_sysmon.py` stats process) from the repo checkout; `pi/start_uart.sh` brings up the
-header UART first. `pi/boot-autostart.snippet` is the block appended to
+firmware rejects the commands. On the demo Pi, `apps/pi/start_medusa.sh` runs these (plus the low-priority
+`apps/pi/medusa_sysmon.py` stats process) from the repo checkout; `apps/pi/start_uart.sh` brings up the
+header UART first. `apps/pi/boot-autostart.snippet` is the block appended to
 `/data/var/etc/settings/network`, which QNX's boot script sources as root, so Medusa
 starts about 30 s after boot.
 
 The learned pan map is saved to `~/Medusa_QNX-bench/handoff.json`. Use
 `python3 -m medusa.handoff show|record|record-now|clear` to inspect or edit it.
-Run `python3 qnx_ai_service.py --help` to see every tracking option.
+Run `python3 -m apps.pi.qnx_ai_service --help` to see every tracking option.
 
 ### 3. Start the laptop detector (macOS)
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install mediapipe opencv-python
-open -a Terminal run_laptop_detector.command     # MEDUSA_PI=<pi-ip> to override 172.20.10.2
+python3 -m venv .venv && .venv/bin/pip install mediapipe "opencv-python<5"
+open -a Terminal apps/laptop/run_laptop_detector.command     # MEDUSA_PI=<pi-ip> to override 172.20.10.2
 ```
 
 Launch it through Terminal.app so macOS grants camera and browser-automation
-access. `calibrate_laptop_detector.command` is the bench mode: one face is
+access. `apps/laptop/calibrate_laptop_detector.command` is the bench mode: one face is
 enough to trigger, Docs switching is off, and gaze numbers go to
 `captures/gaze.log`. Its preview runs on `http://localhost:8081`.
 
 ### 4. Open the dashboard
 
 ```sh
-cd dashboard && npm install && npm run dev
+cd apps/dashboard && npm install && npm run dev
 ```
 
 Open `http://localhost:3000`. The turret address defaults to
@@ -189,9 +189,14 @@ control URL (port 8082) is derived from the turret address.
 
 ## Tests
 
+Run from the repository root with NumPy and OpenCV 4 installed. The head-detection
+tests load the checked-in XML files through OpenCV's `CascadeClassifier`.
+
 ```sh
 .venv/bin/python -m unittest discover -s tests
 ```
+
+On Windows, use `.\.venv\Scripts\python.exe -m unittest discover -s tests`.
 
 The tests cover gaze, peeper tracking and matching, pan tracking, the handoff
 map, the control loop and its safety states. They also check that the
@@ -201,23 +206,22 @@ is needed.
 ## Repo layout
 
 ```text
-laptop_detector.py         MacBook peeper detector (run via run_laptop_detector.command)
-qnx_ai_service.py          Pi AI process: turret camera, matching, tracking
-medusa_control.py          Pi real-time control process (50 Hz, priority 21)
-medusa/                    shared library: gaze, tracker, trigger, control, handoff, camera, preview
-arduino/medusa_controller/ UNO Q firmware
-dashboard/                 Next.js dashboard
-qnx/                       TFLite/MediaPipe models and the QNX Sensor Framework camera bridge (C)
-capture_face.py            one-shot Pi camera + BlazeFace check, used during setup
-cad/                       3D-printed turret parts (manifold3d + trimesh script and STLs)
-docs/                      Pi setup, wiring, parts
-tests/                     unit tests
+apps/laptop/    Laptop detector, macOS launchers and Windows webcam/listener
+apps/pi/        QNX AI, control and monitoring services, capture utility and boot scripts
+apps/dashboard/ Next.js dashboard and its npm project
+medusa/         Shared Python library
+models/         Offline inference models and OpenCV cascades
+qnx/            Native camera bridge, CMake project and on-device shared library
+hardware/       Arduino firmware and mechanical CAD sources and STLs
+tools/          Deployment, calibration and offline evaluation
+docs/           Setup guides, wiring and demo runbook
+tests/          Hardware-independent Python tests
 ```
 
 Before the laptop decided, the Pi itself picked out a second face looking at
 the screen and sent `medusa-event` packets. That mode still works:
-`qnx_ai_service.py --event-host <laptop-ip>` sends the packets, and
-`laptop_event_listener.py` receives them. A Windows webcam variant also
-remains (`qnx/face_webcam.py`, see
+`python3 -m apps.pi.qnx_ai_service --event-host <laptop-ip>` sends the packets, and
+`apps/laptop/laptop_event_listener.py` receives them. A Windows webcam variant also
+remains (`apps/laptop/face_webcam.py`, see
 [docs/windows-desktop-switching.md](docs/windows-desktop-switching.md)).
 Neither is part of the current demo.

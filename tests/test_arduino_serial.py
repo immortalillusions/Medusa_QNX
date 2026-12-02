@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import unittest
 
-import qnx_ai_service
+from apps.pi import qnx_ai_service
 from medusa.arduino_serial import ArduinoController
 from medusa.servo import ServoMapper
 
